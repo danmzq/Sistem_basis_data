@@ -1,0 +1,5 @@
+timestamp,mesin,suhu,getaran,status
+2026-05-05 03:26:16.791,CNC-01,98.24,0.12,maintenance
+2026-05-05 03:31:16.791,CNC-01,95.3,0.26,maintenance
+2026-05-05 03:36:16.791,CNC-01,89.59,0.48,normal
+2026-05-05 03:56:16.791,CNC-01,88.73,0.48,normal

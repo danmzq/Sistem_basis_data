@@ -1,0 +1,88 @@
+db.data_sensor.aggregate([
+    {
+        $match : {
+            timestamp : {
+                $gte : new Date(Date.now()- 7 * 24 * 60 * 60 * 1000)
+            }
+        }
+    }, 
+    {
+        $group :{
+        _id: "$sensor_id",
+        rata_rata: { $avg: "$nilai" },
+        jumlah_data: { $sum: 1 }
+        }
+    },
+    {
+        $project : {
+            _id : 0,
+            sensor_id : "$_id",
+            rata_rata : "$rata_rata",
+            jumlah_data : "$jumlah_data"
+        }
+    }
+])
+
+db.data_sensor.aggregate([
+  {
+    $group: {
+      _id: "$sensor_id",
+      Jumlah: {
+        $sum: {
+          $cond: [{ $gt: ["$nilai", 90] },1,0]
+        }
+      }
+    }
+  },
+  {
+    $match: {
+      Jumlah: { $gte: 3 }
+    }
+  }
+])
+
+db.data_sensor.aggregate([
+  {
+    $group: {
+      _id: {
+        sensor_id: "$sensor_id",
+        time: {
+          $dateToString: {
+            format: "%Y-%m-%d %H:00",
+            date: "$timestamp"
+          }
+        }
+      },
+      average: { $avg: "$nilai" },
+      category: { $first: "$category" }
+    }
+  }
+])
+
+
+db.data_sensor.aggregate([
+     {$group: {
+      _id: "$sensor_id",
+      rata_rata: { $avg: "$nilai" },
+      jumlah: { $sum: 1 }
+    }},
+     {
+    $lookup: {
+      from: "sensor_info",
+      localField: "_id",
+      foreignField: "sensor_id",
+      as: "info"
+    }
+  },
+  {$unwind : "$info"},
+  {
+    $project : {
+        _id : 0,
+        sensor_id : "$id",
+        nama_sensor : "$info.nama",
+        lokasi : "$info.lokasi",
+        rata_rata: { $round: ["$rata_rata", 2] }
+        //, jumlah: 1
+    }
+  }
+])

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS IIoT — Industrial Monitoring System</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+      <div><div class="logo-text">NEXUS</div><div class="logo-sub">IIoT CONTROL</div></div>
+    </div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">MONITORING</div>
+    <div class="nav-item active"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+    <div class="nav-item"><i class="fas fa-map-marker-alt"></i><span>Lokasi</span><span class="nav-badge">5</span></div>
+    <div class="nav-item"><i class="fas fa-microchip"></i><span>Sensor</span><span class="nav-badge">20</span></div>
+    <div class="nav-item"><i class="fas fa-bell"></i><span>Alarm</span><span class="nav-badge danger" id="sideAlarmBadge">0</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">ANALITIK</div>
+    <div class="nav-item"><i class="fas fa-chart-line"></i><span>Tren Data</span></div>
+    <div class="nav-item"><i class="fas fa-file-alt"></i><span>Laporan</span></div>
+    <div class="nav-item"><i class="fas fa-history"></i><span>Riwayat</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">SISTEM</div>
+    <div class="nav-item"><i class="fas fa-cog"></i><span>Pengaturan</span></div>
+  </div>
+  <div class="sidebar-status">
+    <div class="sys-status"><div class="pulse-dot"></div><span>SISTEM AKTIF</span></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="header">
+    <div class="header-title">NEXUS <span>IIoT</span> MONITOR</div>
+    <div class="header-search">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Cari lokasi...">
+    </div>
+    <div class="header-actions">
+      <button class="btn-refresh" id="refreshBtn" onclick="triggerRefresh()">
+        <i class="fas fa-sync-alt"></i> REFRESH
+      </button>
+      <div class="clock-widget">
+        <div class="clock-time" id="clockTime">00:00:00</div>
+        <div class="clock-date" id="clockDate">--</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="alert-banner" id="alertBanner">
+      <i class="fas fa-exclamation-triangle"></i>
+      <span id="alertText">Peringatan sistem aktif</span>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-grid">
+      <div class="sum-card">
+        <div class="sum-icon cyan"><i class="fas fa-microchip"></i></div>
+        <div><div class="sum-val" id="sumSensor">20</div><div class="sum-label">Sensor Aktif</div></div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-icon green"><i class="fas fa-wifi"></i></div>
+        <div><div class="sum-val" id="sumOnline" style="color:var(--green)">5</div><div class="sum-label">Lokasi Online</div></div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-icon yellow"><i class="fas fa-exclamation-triangle"></i></div>
+        <div><div class="sum-val" id="sumWarn" style="color:var(--yellow)">0</div><div class="sum-label">Total Warning</div></div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-icon red"><i class="fas fa-bell"></i></div>
+        <div><div class="sum-val" id="sumAlarm" style="color:var(--red)">0</div><div class="sum-label">Total Alarm</div></div>
+      </div>
+    </div>
+
+    <!-- LOKASI -->
+    <div class="section-header">
+      <div class="section-title">Monitoring Lokasi</div>
+      <div class="section-line"></div>
+      <div class="section-count" id="locCount">5 / 5 ONLINE</div>
+    </div>
+    <div class="locations-grid" id="locationsGrid"></div>
+
+    <!-- MAIN CHART -->
+    <div class="section-header">
+      <div class="section-title">Grafik Realtime</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="main-chart-section">
+      <div class="chart-section-header">
+        <i class="fas fa-chart-area" style="color:var(--cyan)"></i>
+        <span class="chart-section-title">Tren Suhu Semua Lokasi</span>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchChart('suhu',this)">SUHU</button>
+          <button class="chart-tab" onclick="switchChart('kelembaban',this)">KELEMBABAN</button>
+          <button class="chart-tab" onclick="switchChart('tekanan',this)">TEKANAN</button>
+          <button class="chart-tab" onclick="switchChart('getaran',this)">GETARAN</button>
+        </div>
+      </div>
+      <div class="main-chart-body"><canvas id="mainChart"></canvas></div>
+    </div>
+
+    <!-- ALERT LOG -->
+    <div class="section-header">
+      <div class="section-title">Log Peringatan</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="alert-log-section">
+      <div class="alert-log-header">
+        <i class="fas fa-exclamation-circle" style="color:var(--red)"></i>
+        <span class="alert-log-title">Alert Log</span>
+        <span class="alert-log-count zero" id="logTotalCount">0</span>
+        <button class="btn-clear-log" onclick="clearLog()"><i class="fas fa-trash-alt"></i> HAPUS LOG</button>
+      </div>
+      <div class="alert-log-filter">
+        <button class="filter-btn active" onclick="setFilter('all',this)">SEMUA</button>
+        <button class="filter-btn f-warning" onclick="setFilter('warning',this)">⚠ WARNING</button>
+        <button class="filter-btn f-danger" onclick="setFilter('danger',this)">🔴 BAHAYA</button>
+      </div>
+      <div class="alert-log-body" id="alertLogBody">
+        <div class="log-empty"><i class="fas fa-shield-alt"></i>Belum ada peringatan tercatat</div>
+      </div>
+      <div class="alert-log-footer">
+        <div class="log-stat"><i class="fas fa-exclamation-triangle" style="color:var(--yellow)"></i>Warning: <span id="logWarnCount">0</span></div>
+        <div class="log-stat"><i class="fas fa-times-circle" style="color:var(--red)"></i>Bahaya: <span id="logDangerCount">0</span></div>
+        <div class="log-stat" style="margin-left:auto"><i class="fas fa-save"></i>Storage: <span>localStorage</span></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <footer class="footer">
+    <div class="footer-item"><i class="fas fa-server"></i> SERVER <span class="val">nexus-core-01</span></div>
+    <div class="footer-item"><i class="fas fa-database"></i> DB <span class="val">CONNECTED</span></div>
+    <div class="footer-item"><i class="fas fa-broadcast-tower"></i> MQTT <span class="val">ACTIVE</span></div>
+    <div class="footer-item"><i class="fas fa-tachometer-alt"></i> UPDATE <span class="val">3s</span></div>
+    <div class="footer-item footer-ver"><i class="fas fa-code-branch"></i> v3.3.0-industrial</div>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>

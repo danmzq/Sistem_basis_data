@@ -1,0 +1,1717 @@
+=== Top 10 Persen Cacat ===
+
+Pipeline:
+[
+  {
+    "$addFields": {
+      "persen_cacat": {
+        "$multiply": [
+          {
+            "$divide": [
+              "$cacat_ditemukan",
+              "$jumlah_diperiksa"
+            ]
+          },
+          100
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "persen_cacat": -1
+    }
+  },
+  {
+    "$limit": 10
+  }
+]
+
+Hasil:
+[
+  {
+    "_id": "69f84eb9697e0012a7245601",
+    "batch_id": "B0463",
+    "mesin": "M06",
+    "tanggal": "2026-04-24 03:33:00",
+    "shift": 1,
+    "inspektor": "Citra",
+    "jumlah_diperiksa": 373,
+    "cacat_ditemukan": 37,
+    "jenis_cacat": [
+      "gores",
+      "warna"
+    ],
+    "persen_cacat": 9.919571045576408
+  },
+  {
+    "_id": "69f84eb9697e0012a724568d",
+    "batch_id": "B1141",
+    "mesin": "M06",
+    "tanggal": "2026-05-04 04:47:00",
+    "shift": 1,
+    "inspektor": "Andi",
+    "jumlah_diperiksa": 456,
+    "cacat_ditemukan": 45,
+    "jenis_cacat": [
+      "pori",
+      "retak",
+      "bengkok"
+    ],
+    "persen_cacat": 9.868421052631579
+  },
+  {
+    "_id": "69f84eb9697e0012a72455d1",
+    "batch_id": "B0461",
+    "mesin": "M03",
+    "tanggal": "2026-06-08 14:02:00",
+    "shift": 2,
+    "inspektor": "Dian",
+    "jumlah_diperiksa": 223,
+    "cacat_ditemukan": 22,
+    "jenis_cacat": [
+      "gores",
+      "retak",
+      "warna"
+    ],
+    "persen_cacat": 9.865470852017937
+  },
+  {
+    "_id": "69f84eb9697e0012a724526d",
+    "batch_id": "B0140",
+    "mesin": "M07",
+    "tanggal": "2026-06-08 20:45:00",
+    "shift": 2,
+    "inspektor": "Eka",
+    "jumlah_diperiksa": 437,
+    "cacat_ditemukan": 43,
+    "jenis_cacat": [
+      "dimensi",
+      "pori"
+    ],
+    "persen_cacat": 9.839816933638444
+  },
+  {
+    "_id": "69f84eb9697e0012a724544a",
+    "batch_id": "B1138",
+    "mesin": "M10",
+    "tanggal": "2026-04-11 10:23:00",
+    "shift": 1,
+    "inspektor": "Citra",
+    "jumlah_diperiksa": 478,
+    "cacat_ditemukan": 47,
+    "jenis_cacat": [
+      "gores",
+      "warna",
+      "retak"
+    ],
+    "persen_cacat": 9.832635983263598
+  },
+  {
+    "_id": "69f84eb9697e0012a72456c2",
+    "batch_id": "B0966",
+    "mesin": "M01",
+    "tanggal": "2026-05-07 21:59:00",
+    "shift": 2,
+    "inspektor": "Budi",
+    "jumlah_diperiksa": 407,
+    "cacat_ditemukan": 40,
+    "jenis_cacat": [
+      "pori",
+      "bengkok",
+      "warna"
+    ],
+    "persen_cacat": 9.828009828009828
+  },
+  {
+    "_id": "69f84eb9697e0012a72455fc",
+    "batch_id": "B1042",
+    "mesin": "M09",
+    "tanggal": "2026-06-30 02:00:00",
+    "shift": 1,
+    "inspektor": "Citra",
+    "jumlah_diperiksa": 285,
+    "cacat_ditemukan": 28,
+    "jenis_cacat": [
+      "warna",
+      "retak"
+    ],
+    "persen_cacat": 9.824561403508772
+  },
+  {
+    "_id": "69f84eb9697e0012a7245588",
+    "batch_id": "B0920",
+    "mesin": "M05",
+    "tanggal": "2026-04-29 00:45:00",
+    "shift": 1,
+    "inspektor": "Eka",
+    "jumlah_diperiksa": 489,
+    "cacat_ditemukan": 48,
+    "jenis_cacat": [
+      "dimensi",
+      "bengkok"
+    ],
+    "persen_cacat": 9.815950920245399
+  },
+  {
+    "_id": "69f84eb9697e0012a7245390",
+    "batch_id": "B1564",
+    "mesin": "M01",
+    "tanggal": "2026-06-16 07:48:00",
+    "shift": 1,
+    "inspektor": "Dian",
+    "jumlah_diperiksa": 204,
+    "cacat_ditemukan": 20,
+    "jenis_cacat": [
+      "dimensi"
+    ],
+    "persen_cacat": 9.803921568627452
+  },
+  {
+    "_id": "69f84eb9697e0012a724572b",
+    "batch_id": "B0303",
+    "mesin": "M08",
+    "tanggal": "2026-04-11 02:21:00",
+    "shift": 1,
+    "inspektor": "Eka",
+    "jumlah_diperiksa": 245,
+    "cacat_ditemukan": 24,
+    "jenis_cacat": [
+      "dimensi",
+      "gores"
+    ],
+    "persen_cacat": 9.795918367346939
+  }
+]
+
+============================================================
+
+=== Bandingkan dengan Target ===
+
+Pipeline:
+[
+  {
+    "$lookup": {
+      "from": "target_kualitas",
+      "localField": "batch_id",
+      "foreignField": "batch_id",
+      "as": "target_info"
+    }
+  },
+  {
+    "$unwind": "$target_info"
+  },
+  {
+    "$addFields": {
+      "persen_cacat": {
+        "$multiply": [
+          {
+            "$divide": [
+              "$cacat_ditemukan",
+              "$jumlah_diperiksa"
+            ]
+          },
+          100
+        ]
+      },
+      "target_maks": "$target_info.target_maks_cacat"
+    }
+  },
+  {
+    "$addFields": {
+      "status": {
+        "$cond": {
+          "if": {
+            "$gt": [
+              "$persen_cacat",
+              "$target_maks"
+            ]
+          },
+          "then": "NOT OK",
+          "else": "OK"
+        }
+      }
+    }
+  },
+  {
+    "$project": {
+      "_id": 0,
+      "batch_id": 1,
+      "mesin": 1,
+      "persen_cacat": 1,
+      "target_maks": 1,
+      "status": 1,
+      "selisih": {
+        "$subtract": [
+          "$persen_cacat",
+          "$target_maks"
+        ]
+      }
+    }
+  },
+  {
+    "$sort": {
+      "selisih": -1
+    }
+  },
+  {
+    "$limit": 10
+  }
+]
+
+Hasil:
+[
+  {
+    "batch_id": "B0649",
+    "mesin": "M07",
+    "persen_cacat": 9.730848861283643,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 8.730848861283643
+  },
+  {
+    "batch_id": "B0379",
+    "mesin": "M10",
+    "persen_cacat": 9.475806451612904,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 8.475806451612904
+  },
+  {
+    "batch_id": "B0268",
+    "mesin": "M09",
+    "persen_cacat": 9.010989010989011,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 8.010989010989011
+  },
+  {
+    "batch_id": "B1123",
+    "mesin": "M03",
+    "persen_cacat": 9.00900900900901,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 8.00900900900901
+  },
+  {
+    "batch_id": "B0391",
+    "mesin": "M09",
+    "persen_cacat": 8.933002481389577,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 7.933002481389577
+  },
+  {
+    "batch_id": "B0316",
+    "mesin": "M04",
+    "persen_cacat": 8.764044943820224,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 7.764044943820224
+  },
+  {
+    "batch_id": "B0157",
+    "mesin": "M03",
+    "persen_cacat": 9.70873786407767,
+    "target_maks": 2,
+    "status": "NOT OK",
+    "selisih": 7.708737864077669
+  },
+  {
+    "batch_id": "B0707",
+    "mesin": "M08",
+    "persen_cacat": 9.699769053117784,
+    "target_maks": 2,
+    "status": "NOT OK",
+    "selisih": 7.699769053117784
+  },
+  {
+    "batch_id": "B1838",
+    "mesin": "M10",
+    "persen_cacat": 8.681672025723474,
+    "target_maks": 1,
+    "status": "NOT OK",
+    "selisih": 7.681672025723474
+  },
+  {
+    "batch_id": "B1222",
+    "mesin": "M08",
+    "persen_cacat": 9.63855421686747,
+    "target_maks": 2,
+    "status": "NOT OK",
+    "selisih": 7.638554216867471
+  }
+]
+
+============================================================
+
+=== NOT OK per Minggu ===
+
+Pipeline:
+[
+  {
+    "$lookup": {
+      "from": "target_kualitas",
+      "localField": "batch_id",
+      "foreignField": "batch_id",
+      "as": "target_info"
+    }
+  },
+  {
+    "$unwind": "$target_info"
+  },
+  {
+    "$addFields": {
+      "persen_cacat": {
+        "$multiply": [
+          {
+            "$divide": [
+              "$cacat_ditemukan",
+              "$jumlah_diperiksa"
+            ]
+          },
+          100
+        ]
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "status": {
+        "$cond": {
+          "if": {
+            "$gt": [
+              "$persen_cacat",
+              "$target_info.target_maks_cacat"
+            ]
+          },
+          "then": "NOT OK",
+          "else": "OK"
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "status": "NOT OK"
+    }
+  },
+  {
+    "$group": {
+      "_id": {
+        "mesin": "$mesin",
+        "minggu": {
+          "$week": "$tanggal"
+        },
+        "tahun": {
+          "$year": "$tanggal"
+        }
+      },
+      "jumlah_NOT_OK": {
+        "$sum": 1
+      }
+    }
+  },
+  {
+    "$sort": {
+      "_id.tahun": 1,
+      "_id.minggu": 1,
+      "_id.mesin": 1
+    }
+  }
+]
+
+Hasil:
+[
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 13,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 14,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 8
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 15,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 16,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 17,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 18,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 8
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 19,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 9
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 20,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 9
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 21,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 22,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 23,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M01",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 6
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 24,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M02",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M03",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 5
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 2
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 25,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M04",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  },
+  {
+    "_id": {
+      "mesin": "M05",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 3
+  },
+  {
+    "_id": {
+      "mesin": "M06",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M07",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M08",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M09",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 1
+  },
+  {
+    "_id": {
+      "mesin": "M10",
+      "minggu": 26,
+      "tahun": 2026
+    },
+    "jumlah_NOT_OK": 4
+  }
+]
+
+============================================================
+
+=== Top 3 Mesin Terburuk Mei ===
+
+Pipeline:
+[
+  {
+    "$match": {
+      "tanggal": {
+        "$gte": "2026-05-01 00:00:00",
+        "$lt": "2026-06-01 00:00:00"
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "target_kualitas",
+      "localField": "batch_id",
+      "foreignField": "batch_id",
+      "as": "target_info"
+    }
+  },
+  {
+    "$unwind": "$target_info"
+  },
+  {
+    "$addFields": {
+      "persen_cacat": {
+        "$multiply": [
+          {
+            "$divide": [
+              "$cacat_ditemukan",
+              "$jumlah_diperiksa"
+            ]
+          },
+          100
+        ]
+      }
+    }
+  },
+  {
+    "$addFields": {
+      "status": {
+        "$cond": {
+          "if": {
+            "$gt": [
+              "$persen_cacat",
+              "$target_info.target_maks_cacat"
+            ]
+          },
+          "then": "NOT OK",
+          "else": "OK"
+        }
+      }
+    }
+  },
+  {
+    "$match": {
+      "status": "NOT OK"
+    }
+  },
+  {
+    "$group": {
+      "_id": "$mesin",
+      "total_NOT_OK": {
+        "$sum": 1
+      }
+    }
+  },
+  {
+    "$sort": {
+      "total_NOT_OK": -1
+    }
+  },
+  {
+    "$limit": 3
+  }
+]
+
+Hasil:
+[
+  {
+    "_id": "M03",
+    "total_NOT_OK": 18
+  },
+  {
+    "_id": "M02",
+    "total_NOT_OK": 18
+  },
+  {
+    "_id": "M04",
+    "total_NOT_OK": 16
+  }
+]
+
+============================================================
+
+=== Dashboard Juni (Facet) ===
+
+Pipeline:
+[
+  {
+    "$match": {
+      "tanggal": {
+        "$gte": "2026-06-01 00:00:00",
+        "$lt": "2026-07-01 00:00:00"
+      }
+    }
+  },
+  {
+    "$lookup": {
+      "from": "target_kualitas",
+      "localField": "batch_id",
+      "foreignField": "batch_id",
+      "as": "target_info"
+    }
+  },
+  {
+    "$unwind": "$target_info"
+  },
+  {
+    "$addFields": {
+      "persen_cacat": {
+        "$multiply": [
+          {
+            "$divide": [
+              "$cacat_ditemukan",
+              "$jumlah_diperiksa"
+            ]
+          },
+          100
+        ]
+      },
+      "status": {
+        "$cond": {
+          "if": {
+            "$gt": [
+              {
+                "$multiply": [
+                  {
+                    "$divide": [
+                      "$cacat_ditemukan",
+                      "$jumlah_diperiksa"
+                    ]
+                  },
+                  100
+                ]
+              },
+              "$target_info.target_maks_cacat"
+            ]
+          },
+          "then": "NOT OK",
+          "else": "OK"
+        }
+      }
+    }
+  },
+  {
+    "$facet": {
+      "total_batch": [
+        {
+          "$count": "count"
+        }
+      ],
+      "rata_cacat": [
+        {
+          "$group": {
+            "_id": null,
+            "avg_cacat": {
+              "$avg": "$persen_cacat"
+            }
+          }
+        }
+      ],
+      "mesin_terburuk": [
+        {
+          "$match": {
+            "status": "NOT OK"
+          }
+        },
+        {
+          "$group": {
+            "_id": "$mesin",
+            "jumlah": {
+              "$sum": 1
+            }
+          }
+        },
+        {
+          "$sort": {
+            "jumlah": -1
+          }
+        },
+        {
+          "$limit": 3
+        }
+      ]
+    }
+  }
+]
+
+Hasil:
+[
+  {
+    "total_batch": [
+      {
+        "count": 493
+      }
+    ],
+    "rata_cacat": [
+      {
+        "_id": null,
+        "avg_cacat": 4.813646230262511
+      }
+    ],
+    "mesin_terburuk": [
+      {
+        "_id": "M09",
+        "jumlah": 19
+      },
+      {
+        "_id": "M03",
+        "jumlah": 18
+      },
+      {
+        "_id": "M04",
+        "jumlah": 17
+      }
+    ]
+  }
+]
+
+============================================================
+

@@ -1,0 +1,185 @@
+
+// 1. Menghitung OEE secara kasar 
+db.produksi_harian.aggregate([
+  {
+    $addFields: {
+      OEE: {
+        $multiply: [
+          {
+            $divide: ["$actual_ok", "$target"]
+          },
+          {
+            $divide: [
+              "$durasi_operasi_menit",
+              "$durasi_tersedia_menit"
+            ]
+          },
+          {
+            $divide: [
+              "$actual_ok",
+              {
+                $add: [
+                  "$actual_ok",
+                  "$actual_reject"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+])
+
+
+//2 Menampilkan OEE per mesin per bulan.
+db.produksi_harian.aggregate([
+  {
+    $addFields: {
+      OEE: {
+        $multiply: [
+          { $divide: ["$actual_ok", "$target"] },
+          {
+            $divide: [
+              "$durasi_operasi_menit",
+              "$durasi_tersedia_menit"
+            ]
+          },
+          {
+            $divide: [
+              "$actual_ok",
+              { $add: ["$actual_ok", "$actual_reject"] }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    $group: {
+      _id: {
+        mesin: "$mesin",
+        time: {
+          $dateToString: {
+            format: "%Y-%m",
+            date: "$tanggal"
+          }
+        }
+      },
+      avg_OEE: { $avg: "$OEE" }
+    }
+  }
+])
+
+
+//3 Menemukan mesin dengan OEE di bawah 80% pada bulan tertentu.
+db.produksi_harian.aggregate([
+  {
+    $addFields: {
+      OEE: {
+        $multiply: [
+          { $divide: ["$actual_ok", "$target"] },
+          {
+            $divide: [
+              "$durasi_operasi_menit",
+              "$durasi_tersedia_menit"
+            ]
+          },
+          {
+            $divide: [
+              "$actual_ok",
+              { $add: ["$actual_ok", "$actual_reject"] }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    $group: {
+      _id: {
+        mesin: "$mesin",
+        bulan: {
+          $dateToString: {
+            format: "%Y-%m",
+            date: "$tanggal"
+          }
+        }
+      },
+      avg_OEE: { $avg: "$OEE" }
+    }
+  },
+  {
+    $match: {
+      avg_OEE: { $lt: 0.80 }
+    }
+  }
+])
+
+
+
+//4 Distribusi jumlah produksi per shift dalam bentuk bucket.
+db.produksi_harian.aggregate([
+  {
+    $bucket: {
+      groupBy: "$actual_ok",
+      boundaries: [0, 100, 200, 300, 400, 500, 600],
+      default: "Di atas 600",
+      output: {
+        "jumlah_kejadian": { $sum: 1 },
+        "shift_terlibat": { $addToSet: "$shift" } 
+      }
+    }
+  }
+]);
+
+//5 agregasi untuk menghitung OEE per mesin, per bulan.
+db.produksi_harian.aggregate([
+  {
+    $addFields: {
+      OEE: {
+        $multiply: [
+          { $divide: ["$actual_ok", "$target"] }, // performance
+          {
+            $divide: [
+              "$durasi_operasi_menit",
+              "$durasi_tersedia_menit"
+            ] // availability
+          },
+          {
+            $divide: [
+              "$actual_ok",
+              { $add: ["$actual_ok", "$actual_reject"] }
+            ] // quality
+          }
+        ]
+      }
+    }
+  },
+  {
+    $group: {
+      _id: {
+        mesin: "$mesin",
+        bulan: { $month: "$tanggal" }
+      },
+      avg_OEE: { $avg: "$OEE" },
+      total_ok: { $sum: "$actual_ok" },
+      total_reject: { $sum: "$actual_reject" },
+      total_target: { $sum: "$target" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      mesin: "$_id.mesin",
+      bulan: "$_id.bulan",
+      avg_OEE: { $round: ["$avg_OEE", 4] },
+      total_ok: 1,
+      total_reject: 1,
+      total_target: 1
+    }
+  },
+  {
+    $sort: { mesin: 1, bulan: 1 }
+  }
+])

@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXUS IIoT — Industrial Monitoring System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-void: #050a0f;
+      --bg-deep: #080e15;
+      --bg-card: #0c1520;
+      --bg-card-hover: #101c2a;
+      --border: rgba(0, 200, 255, 0.12);
+      --border-bright: rgba(0, 200, 255, 0.35);
+      --cyan: #00c8ff;
+      --cyan-dim: rgba(0, 200, 255, 0.6);
+      --cyan-glow: rgba(0, 200, 255, 0.15);
+      --blue: #0080ff;
+      --green: #00e676;
+      --green-glow: rgba(0, 230, 118, 0.2);
+      --yellow: #ffcc00;
+      --yellow-glow: rgba(255, 204, 0, 0.2);
+      --red: #ff3d5a;
+      --red-glow: rgba(255, 61, 90, 0.2);
+      --text-primary: #e8f4f8;
+      --text-secondary: #7ba8bf;
+      --text-dim: #3a5a70;
+      --sidebar-w: 220px;
+      --header-h: 60px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.03) 2px, rgba(0, 0, 0, 0.03) 4px);
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--bg-deep);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    }
+
+    .sidebar-logo {
+      padding: 20px 16px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #000;
+      font-weight: 900;
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    .logo-text {
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-shadow: 0 0 12px var(--cyan-dim);
+    }
+
+    .logo-sub {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      margin-top: 1px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .sidebar-section {
+      padding: 16px 12px 8px;
+    }
+
+    .sidebar-label {
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--text-dim);
+      font-family: 'Share Tech Mono', monospace;
+      padding: 0 4px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 2px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border: 1px solid transparent;
+      position: relative;
+    }
+
+    .nav-item:hover {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(0, 200, 255, 0.15), transparent);
+      color: var(--cyan);
+      border-color: var(--border);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--cyan);
+      border-radius: 4px;
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .nav-item i {
+      width: 16px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-weight: 400;
+    }
+
+    .nav-badge.warn {
+      background: rgba(255, 204, 0, 0.2);
+      color: var(--yellow);
+    }
+
+    .nav-badge.danger {
+      background: rgba(255, 61, 90, 0.2);
+      color: var(--red);
+    }
+
+    .sidebar-status {
+      margin-top: auto;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sys-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+      }
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      height: var(--header-h);
+      background: var(--bg-deep);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 16px;
+    }
+
+    .header-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--text-primary);
+    }
+
+    .header-title span {
+      color: var(--cyan);
+    }
+
+    .header-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 12px;
+      margin-left: 16px;
+      transition: border-color 0.2s;
+    }
+
+    .header-search:focus-within {
+      border-color: var(--cyan-dim);
+      background: var(--cyan-glow);
+    }
+
+    .header-search i {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .header-search input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      width: 180px;
+    }
+
+    .header-search input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn-refresh {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: rgba(0, 200, 255, 0.1);
+      border: 1px solid var(--border-bright);
+      border-radius: 6px;
+      color: var(--cyan);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-refresh:hover {
+      background: rgba(0, 200, 255, 0.2);
+      box-shadow: 0 0 16px var(--cyan-glow);
+    }
+
+    .btn-refresh.spinning i {
+      animation: spin 0.8s linear;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .clock-widget {
+      text-align: right;
+      border-left: 1px solid var(--border);
+      padding-left: 16px;
+    }
+
+    .clock-time {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 18px;
+      color: var(--cyan);
+      line-height: 1;
+    }
+
+    .clock-date {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    /* CONTENT */
+    .content {
+      padding: 20px 24px;
+      flex: 1;
+    }
+
+    /* SUMMARY */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .sum-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sum-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .sum-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .sum-icon.green {
+      background: var(--green-glow);
+      color: var(--green);
+    }
+
+    .sum-icon.yellow {
+      background: var(--yellow-glow);
+      color: var(--yellow);
+    }
+
+    .sum-icon.red {
+      background: var(--red-glow);
+      color: var(--red);
+    }
+
+    .sum-icon.cyan {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+    }
+
+    .sum-val {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .sum-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* SECTION HEADER */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-count {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* LOCATION GROUPS */
+    .loc-group {
+      margin-bottom: 32px;
+    }
+
+    .loc-group-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, rgba(0, 200, 255, 0.08), transparent);
+      padding: 10px 16px;
+      border-radius: 8px;
+      border-left: 3px solid var(--cyan);
+    }
+
+    .loc-group-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 1px;
+    }
+
+    .loc-group-title i {
+      color: var(--cyan);
+      margin-right: 8px;
+    }
+
+    .loc-group-count {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+
+    /* MACHINE CARDS */
+    .machines-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .loc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .loc-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 14px 14px 0 0;
+      border-color: var(--cyan) transparent transparent transparent;
+      opacity: 0.4;
+      z-index: 1;
+    }
+
+    .loc-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .loc-card.hidden {
+      display: none;
+    }
+
+    .loc-card.offline-card {
+      opacity: 0.6;
+      border-color: rgba(255, 61, 90, 0.2);
+    }
+
+    .loc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .loc-name {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .loc-id {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 1px;
+    }
+
+    .loc-status-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .loc-status-badge.online {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+
+    .loc-status-badge.offline {
+      background: rgba(255, 61, 90, 0.12);
+      color: var(--red);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+    }
+
+    .loc-status-badge i {
+      font-size: 8px;
+    }
+
+    /* PER-SENSOR ROWS */
+    .sensor-rows {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sensor-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+
+    .sensor-row:last-child {
+      border-bottom: none;
+    }
+
+    .sensor-row:hover {
+      background: rgba(0, 200, 255, 0.03);
+    }
+
+    .sensor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sensor-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sr-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .sr-icon.normal {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+    }
+
+    .sr-icon.warning {
+      background: var(--yellow-glow);
+      color: var(--yellow);
+    }
+
+    .sr-icon.danger {
+      background: var(--red-glow);
+      color: var(--red);
+    }
+
+    .sensor-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sr-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .sr-value {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      transition: color 0.4s;
+    }
+
+    .sr-value .sr-unit {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .sr-value.normal {
+      color: var(--text-primary);
+    }
+
+    .sr-value.warning {
+      color: var(--yellow);
+    }
+
+    .sr-value.danger {
+      color: var(--red);
+      animation: dangerPulse 1.2s infinite;
+    }
+
+    .sr-chart-wrap {
+      height: 110px;
+      position: relative;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(0, 200, 255, 0.08);
+      border-radius: 10px;
+      padding: 6px;
+    }
+
+    .sr-bar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sr-bar {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 4px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .sr-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s ease, background 0.4s;
+    }
+
+    .sr-bar-fill.normal {
+      background: var(--cyan);
+    }
+
+    .sr-bar-fill.warning {
+      background: var(--yellow);
+      box-shadow: 0 0 8px var(--yellow);
+    }
+
+    .sr-bar-fill.danger {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .sr-pct {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+      text-align: right;
+    }
+
+    .loc-footer {
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid var(--border);
+    }
+
+    .loc-timestamp {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .alert-dots {
+      display: flex;
+      gap: 5px;
+    }
+
+    .alert-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+    }
+
+    .alert-dot.warn {
+      background: rgba(255, 204, 0, 0.15);
+      color: var(--yellow);
+    }
+
+    .alert-dot.alarm {
+      background: rgba(255, 61, 90, 0.15);
+      color: var(--red);
+    }
+
+    .alert-dot.ok {
+      background: rgba(0, 230, 118, 0.1);
+      color: var(--green);
+    }
+
+    /* MAIN CHART */
+    .main-chart-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .chart-section-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .chart-section-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .chart-tabs {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .chart-tab {
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      background: none;
+    }
+
+    .chart-tab.active {
+      background: var(--cyan-glow);
+      border-color: var(--border-bright);
+      color: var(--cyan);
+    }
+
+    .chart-tab:hover:not(.active) {
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+
+    .main-chart-body {
+      padding: 16px 20px 20px;
+      height: 340px;
+      position: relative;
+    }
+
+    /* ALERT LOG */
+    .alert-log-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .alert-log-header {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .alert-log-title {
+      font-family: 'Exo 2', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .alert-log-count {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(255, 61, 90, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+      margin-left: 4px;
+    }
+
+    .alert-log-count.zero {
+      background: var(--cyan-glow);
+      color: var(--cyan);
+      border-color: var(--border-bright);
+    }
+
+    .btn-clear-log {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      background: rgba(255, 61, 90, 0.08);
+      border: 1px solid rgba(255, 61, 90, 0.25);
+      color: rgba(255, 61, 90, 0.7);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    .btn-clear-log:hover {
+      background: rgba(255, 61, 90, 0.18);
+      color: var(--red);
+    }
+
+    .alert-log-filter {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .filter-btn {
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      background: none;
+      font-family: 'Share Tech Mono', monospace;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--border-bright);
+      color: var(--text-secondary);
+    }
+
+    .filter-btn.active {
+      border-color: var(--border-bright);
+      color: var(--cyan);
+      background: var(--cyan-glow);
+    }
+
+    .filter-btn.f-warning.active {
+      border-color: rgba(255, 204, 0, 0.4);
+      color: var(--yellow);
+      background: var(--yellow-glow);
+    }
+
+    .filter-btn.f-danger.active {
+      border-color: rgba(255, 61, 90, 0.4);
+      color: var(--red);
+      background: var(--red-glow);
+    }
+
+    .alert-log-body {
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .alert-log-body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .alert-log-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .alert-log-body::-webkit-scrollbar-thumb {
+      background: var(--border-bright);
+      border-radius: 2px;
+    }
+
+    .log-empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    .log-empty i {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 10px;
+      opacity: 0.25;
+    }
+
+    .log-entry {
+      display: grid;
+      grid-template-columns: 130px 60px 180px 120px 1fr 80px;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 20px;
+      border-bottom: 1px solid rgba(0, 200, 255, 0.05);
+      transition: background 0.2s;
+      font-size: 10px;
+      animation: logSlide 0.35s ease;
+    }
+
+    @keyframes logSlide {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-entry:hover {
+      background: rgba(0, 200, 255, 0.03);
+    }
+
+    .log-entry.hidden-entry {
+      display: none;
+    }
+
+    .log-time {
+      color: var(--text-dim);
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .log-level-badge {
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 9px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .level-warning .log-level-badge {
+      background: rgba(255, 204, 0, 0.15);
+      color: var(--yellow);
+      border: 1px solid rgba(255, 204, 0, 0.3);
+    }
+
+    .level-danger .log-level-badge {
+      background: rgba(255, 61, 90, 0.15);
+      color: var(--red);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+    }
+
+    .log-location {
+      color: var(--cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .log-sensor {
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .log-message {
+      color: var(--text-primary);
+      font-size: 10px;
+    }
+
+    .log-value-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      white-space: nowrap;
+      font-weight: 700;
+      font-family: 'Exo 2', sans-serif;
+      text-align: right;
+    }
+
+    .level-warning .log-value-badge {
+      background: var(--yellow-glow);
+      color: var(--yellow);
+    }
+
+    .level-danger .log-value-badge {
+      background: var(--red-glow);
+      color: var(--red);
+    }
+
+    .alert-log-footer {
+      padding: 9px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .log-stat {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .log-stat span {
+      color: var(--text-secondary);
+    }
+
+    /* ALERT BANNER */
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(255, 61, 90, 0.1);
+      border: 1px solid rgba(255, 61, 90, 0.3);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--red);
+      font-family: 'Share Tech Mono', monospace;
+      margin-bottom: 16px;
+      animation: slideDown 0.3s ease;
+    }
+
+    .alert-banner.show {
+      display: flex;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* FOOTER */
+    .footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .footer-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-item .val {
+      color: var(--cyan);
+    }
+
+    .footer-ver {
+      margin-left: auto;
+    }
+
+    /* Flash */
+    @keyframes flashUpdate {
+      0% {
+        background: rgba(0, 200, 255, 0.1);
+      }
+
+      100% {
+        background: transparent;
+      }
+    }
+
+    .sensor-row.flash {
+      animation: flashUpdate 0.7s ease;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-void);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-bright);
+      border-radius: 3px;
+    }
+
+    @media(max-width:1200px) {
+      .machines-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .log-entry {
+        grid-template-columns: 110px 55px 140px 100px 1fr 70px;
+      }
+    }
+
+    @media(max-width:768px) {
+      :root {
+        --sidebar-w: 60px;
+      }
+
+      .logo-text,
+      .logo-sub,
+      .nav-item span,
+      .sidebar-label,
+      .nav-badge {
+        display: none;
+      }
+
+      .machines-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .log-entry {
+        grid-template-columns: 90px 50px 1fr 60px;
+      }
+
+      .log-sensor,
+      .log-message {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+        <div>
+          <div class="logo-text">NEXUS</div>
+          <div class="logo-sub">IIoT CONTROL</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">MONITORING</div>
+      <div class="nav-item active"><i class="fas fa-th-large"></i><span>Dashboard</span></div>
+      <div class="nav-item"><i class="fas fa-map-marker-alt"></i><span>Lokasi</span><span class="nav-badge"
+          id="sideLocBadge">0</span></div>
+      <div class="nav-item"><i class="fas fa-microchip"></i><span>Mesin & Sensor</span><span class="nav-badge"
+          id="sideMachineBadge">0</span></div>
+      <div class="nav-item"><i class="fas fa-bell"></i><span>Alarm</span><span class="nav-badge danger"
+          id="sideAlarmBadge">0</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">ANALITIK</div>
+      <div class="nav-item"><i class="fas fa-file-alt"></i><span>Laporan</span></div>
+      <div class="nav-item"><i class="fas fa-history"></i><span>Riwayat</span></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">SISTEM</div>
+      <div class="nav-item"><i class="fas fa-cog"></i><span>Pengaturan</span></div>
+    </div>
+    <div class="sidebar-status">
+      <div class="sys-status">
+        <div class="pulse-dot"></div><span>SISTEM AKTIF</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="header">
+      <div class="header-title">NEXUS <span>IIoT</span> MONITOR</div>
+      <div class="header-search">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Cari mesin atau lokasi...">
+      </div>
+      <div class="header-actions">
+        <button class="btn-refresh" id="refreshBtn" onclick="triggerRefresh()">
+          <i class="fas fa-sync-alt"></i> REFRESH
+        </button>
+        <div class="clock-widget">
+          <div class="clock-time" id="clockTime">00:00:00</div>
+          <div class="clock-date" id="clockDate">--</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <div class="alert-banner" id="alertBanner">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span id="alertText">Peringatan sistem aktif</span>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="summary-grid">
+        <div class="sum-card">
+          <div class="sum-icon cyan"><i class="fas fa-cogs"></i></div>
+          <div>
+            <div class="sum-val" id="sumMachine">0</div>
+            <div class="sum-label">Mesin Aktif</div>
+          </div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-icon green"><i class="fas fa-wifi"></i></div>
+          <div>
+            <div class="sum-val" id="sumOnline" style="color:var(--green)">0</div>
+            <div class="sum-label">Mesin Online</div>
+          </div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-icon yellow"><i class="fas fa-exclamation-triangle"></i></div>
+          <div>
+            <div class="sum-val" id="sumWarn" style="color:var(--yellow)">0</div>
+            <div class="sum-label">Total Warning</div>
+          </div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-icon red"><i class="fas fa-bell"></i></div>
+          <div>
+            <div class="sum-val" id="sumAlarm" style="color:var(--red)">0</div>
+            <div class="sum-label">Total Alarm</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOKASI & MESIN -->
+      <div class="section-header">
+        <div class="section-title">Monitoring Mesin Per Lokasi</div>
+        <div class="section-line"></div>
+        <div class="section-count" id="locCount">ONLINE</div>
+      </div>
+      <div id="locationsContainer"></div>
+
+      <!-- MAIN CHART -->
+      <div class="section-header">
+        <div class="section-title">Grafik Realtime Seluruh Mesin</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="main-chart-section">
+        <div class="chart-section-header">
+          <i class="fas fa-chart-area" style="color:var(--cyan)"></i>
+          <span class="chart-section-title">Tren Suhu Seluruh Mesin</span>
+          <div class="chart-tabs">
+            <button class="chart-tab active" onclick="switchChart('suhu',this)">SUHU</button>
+            <button class="chart-tab" onclick="switchChart('kelembaban',this)">KELEMBABAN</button>
+            <button class="chart-tab" onclick="switchChart('tekanan',this)">TEKANAN</button>
+            <button class="chart-tab" onclick="switchChart('getaran',this)">GETARAN</button>
+          </div>
+        </div>
+        <div class="main-chart-body"><canvas id="mainChart"></canvas></div>
+      </div>
+
+      <!-- ALERT LOG -->
+      <div class="section-header">
+        <div class="section-title">Log Peringatan</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="alert-log-section">
+        <div class="alert-log-header">
+          <i class="fas fa-exclamation-circle" style="color:var(--red)"></i>
+          <span class="alert-log-title">Alert Log</span>
+          <span class="alert-log-count zero" id="logTotalCount">0</span>
+          <button class="btn-clear-log" onclick="clearLog()"><i class="fas fa-trash-alt"></i> HAPUS LOG</button>
+        </div>
+        <div class="alert-log-filter">
+          <button class="filter-btn active" onclick="setFilter('all',this)">SEMUA</button>
+          <button class="filter-btn f-warning" onclick="setFilter('warning',this)">⚠ WARNING</button>
+          <button class="filter-btn f-danger" onclick="setFilter('danger',this)">🔴 BAHAYA</button>
+        </div>
+        <div class="alert-log-body" id="alertLogBody">
+          <div class="log-empty"><i class="fas fa-shield-alt"></i>Belum ada peringatan tercatat</div>
+        </div>
+        <div class="alert-log-footer">
+          <div class="log-stat"><i class="fas fa-exclamation-triangle" style="color:var(--yellow)"></i>Warning: <span
+              id="logWarnCount">0</span></div>
+          <div class="log-stat"><i class="fas fa-times-circle" style="color:var(--red)"></i>Bahaya: <span
+              id="logDangerCount">0</span></div>
+          <div class="log-stat" style="margin-left:auto"><i class="fas fa-save"></i>Storage: <span>localStorage</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <footer class="footer">
+      <div class="footer-item"><i class="fas fa-server"></i> SERVER <span class="val">nexus-core-01</span></div>
+      <div class="footer-item"><i class="fas fa-database"></i> DB <span class="val">CONNECTED</span></div>
+      <div class="footer-item"><i class="fas fa-broadcast-tower"></i> MQTT <span class="val">ACTIVE</span></div>
+      <div class="footer-item"><i class="fas fa-tachometer-alt"></i> UPDATE <span class="val">3s</span></div>
+      <div class="footer-item footer-ver"><i class="fas fa-code-branch"></i> v4.0.0-grouped</div>
+    </footer>
+  </main>
+
+  <script>
+    // ── CONFIG ────────────────────────────────────────────────────────────────────
+    const LOCATIONS = [
+      {
+        id: 'LOC-001', name: 'Gudang Utama', icon: 'fa-warehouse',
+        machines: [
+          { id: 'M-01', name: 'Unit Pendingin A' },
+          { id: 'M-02', name: 'Sistem Ventilasi' }
+        ]
+      },
+      {
+        id: 'LOC-002', name: 'Pabrik A', icon: 'fa-industry',
+        machines: [
+          { id: 'M-03', name: 'Mesin Extruder 1' },
+          { id: 'M-04', name: 'Mesin Packaging' },
+          { id: 'M-05', name: 'Konveyor Utama' }
+        ]
+      },
+      {
+        id: 'LOC-003', name: 'Pabrik B', icon: 'fa-industry',
+        machines: [
+          { id: 'M-06', name: 'Mixer Tank A' },
+          { id: 'M-07', name: 'Mixer Tank B' }
+        ]
+      },
+      {
+        id: 'LOC-004', name: 'Laboratorium', icon: 'fa-flask',
+        machines: [
+          { id: 'M-08', name: 'Inkubator 1' },
+          { id: 'M-09', name: 'Centrifuge' }
+        ]
+      },
+      {
+        id: 'LOC-005', name: 'Ruang Server', icon: 'fa-server',
+        machines: [
+          { id: 'M-10', name: 'Server Rack 1' },
+          { id: 'M-11', name: 'Server Rack 2' },
+          { id: 'M-12', name: 'UPS System' }
+        ]
+      },
+    ];
+
+    const SENSORS = [
+      { key: 'suhu', label: 'Suhu', unit: '°C', icon: 'fa-thermometer-half', min: 18, max: 90, warn: 55, danger: 75, color: 'rgba(0,200,255,0.85)' },
+      { key: 'kelembaban', label: 'Kelembaban', unit: '%', icon: 'fa-tint', min: 20, max: 100, warn: 70, danger: 85, color: 'rgba(0,255,180,0.85)' },
+      { key: 'tekanan', label: 'Tekanan', unit: 'kPa', icon: 'fa-compress-alt', min: 90, max: 160, warn: 135, danger: 150, color: 'rgba(160,100,255,0.85)' },
+      { key: 'getaran', label: 'Getaran', unit: 'mm/s', icon: 'fa-wave-square', min: 0, max: 20, warn: 12, danger: 16, color: 'rgba(255,160,50,0.85)' },
+    ];
+
+    const MAX_HIST = 30;
+    const LS_KEY = 'nexus_alert_log_v3';
+    const MAX_LOG = 500;
+
+    let state = {};
+    let sensorCharts = {};
+    let mainChartObj = null;
+    let sensorHistory = {};
+    let currentChartMetric = 'suhu';
+    let currentFilter = 'all';
+    let prevLevels = {};
+
+    let allMachines = [];
+
+    // ── INIT ──────────────────────────────────────────────────────────────────────
+    function initState() {
+      LOCATIONS.forEach(loc => {
+        loc.machines.forEach(m => {
+          allMachines.push({ loc, m });
+          const hkBase = `${loc.id}_${m.id}`;
+          const vals = {};
+          SENSORS.forEach(s => { vals[s.key] = randFloat(s.min, s.max * 0.52); });
+          state[hkBase] = { ...vals, online: true, lastUpdate: new Date() };
+
+          SENSORS.forEach(s => {
+            sensorHistory[`${hkBase}_${s.key}`] =
+              Array.from({ length: MAX_HIST }, () => randFloat(s.min, s.max * 0.52));
+          });
+        });
+      });
+
+      document.getElementById('sideLocBadge').textContent = LOCATIONS.length;
+      document.getElementById('sideMachineBadge').textContent = allMachines.length;
+    }
+
+    function randFloat(min, max) {
+      return parseFloat((Math.random() * (max - min) + min).toFixed(1));
+    }
+
+    function getLevel(val, s) {
+      if (val >= s.danger) return 'danger';
+      if (val >= s.warn) return 'warning';
+      return 'normal';
+    }
+
+    // ── BUILD CARDS ───────────────────────────────────────────────────────────────
+    function buildCards() {
+      const container = document.getElementById('locationsContainer');
+      container.innerHTML = '';
+
+      LOCATIONS.forEach(loc => {
+        const locGroup = document.createElement('div');
+        locGroup.className = 'loc-group';
+        locGroup.id = `group-${loc.id}`;
+
+        // Group Header
+        locGroup.innerHTML = `
+      <div class="loc-group-header">
+        <i class="fas ${loc.icon}"></i>
+        <div class="loc-group-title">${loc.name}</div>
+        <div class="loc-group-count">${loc.machines.length} MESIN</div>
+      </div>
+      <div class="machines-grid" id="grid-${loc.id}"></div>
+    `;
+        container.appendChild(locGroup);
+
+        const grid = document.getElementById(`grid-${loc.id}`);
+
+        // Machines
+        loc.machines.forEach(m => {
+          const card = document.createElement('div');
+          card.className = 'loc-card';
+          const mKey = `${loc.id}_${m.id}`;
+          card.id = `card-${mKey}`;
+          card.setAttribute('data-name', `${loc.name.toLowerCase()} ${m.name.toLowerCase()}`);
+
+          card.innerHTML = `
+        <div class="loc-header">
+          <div>
+            <div class="loc-name"><i class="fas fa-microchip" style="margin-right:6px;color:var(--cyan);font-size:11px"></i>${m.name}</div>
+            <div class="loc-id">${m.id}</div>
+          </div>
+          <div class="loc-status-badge online" id="badge-${mKey}"><i class="fas fa-circle"></i> ONLINE</div>
+        </div>
+        <div class="sensor-rows">
+          ${SENSORS.map(s => `
+          <div class="sensor-row" id="sr-${mKey}-${s.key}">
+            <div class="sr-icon normal" id="sicon-${mKey}-${s.key}"><i class="fas ${s.icon}"></i></div>
+            <div>
+              <div class="sr-label">${s.label.toUpperCase()}</div>
+              <div class="sr-value normal" id="sv-${mKey}-${s.key}">--<span class="sr-unit">${s.unit}</span></div>
+            </div>
+            <div class="sr-chart-wrap"><canvas id="sc-${mKey}-${s.key}"></canvas></div>
+            <div class="sr-bar-col">
+              <div class="sr-bar"><div class="sr-bar-fill normal" id="sb-${mKey}-${s.key}" style="width:0%"></div></div>
+              <div class="sr-pct" id="sp-${mKey}-${s.key}">0%</div>
+            </div>
+          </div>`).join('')}
+        </div>
+        <div class="loc-footer">
+          <div class="loc-timestamp" id="ts-${mKey}"><i class="fas fa-clock"></i> --:--:--</div>
+          <div class="alert-dots" id="ai-${mKey}"></div>
+        </div>
+      `;
+          grid.appendChild(card);
+        });
+      });
+    }
+
+    // ── INIT PER-SENSOR CHARTS ────────────────────────────────────────────────────
+    function initSensorCharts() {
+      allMachines.forEach(({ loc, m }) => {
+        const mKey = `${loc.id}_${m.id}`;
+        SENSORS.forEach(s => {
+          const canvas = document.getElementById(`sc-${mKey}-${s.key}`);
+          if (!canvas) return;
+          const hk = `${mKey}_${s.key}`;
+          const data = sensorHistory[hk].slice(-20);
+          sensorCharts[hk] = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: data.map((_, i) => i),
+              datasets: [{
+                data: [...data],
+                borderColor: s.color,
+                backgroundColor: s.color.replace('0.85', '0.07'),
+                borderWidth: 1.5,
+                pointRadius: 0,
+                tension: 0.4,
+                fill: true,
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              animation: { duration: 350 },
+              plugins: { legend: { display: false }, tooltip: { enabled: false } },
+              scales: { x: { display: false }, y: { display: false, grace: '12%' } }
+            }
+          });
+        });
+      });
+    }
+
+    // ── INIT MAIN CHART ───────────────────────────────────────────────────────────
+    const PALETTE = [
+      '#00c8ff', '#00e676', '#ffcc00', '#ff3d5a', '#a064ff',
+      '#0080ff', '#ff8c00', '#00ffcc', '#ff00ff', '#c8ff00',
+      '#ffaaaa', '#aaffaa'
+    ];
+
+    function initMainChart() {
+      const ctx = document.getElementById('mainChart').getContext('2d');
+      mainChartObj = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: Array.from({ length: MAX_HIST }, (_, i) => i === MAX_HIST - 1 ? 'NOW' : `-${MAX_HIST - 1 - i}s`),
+          datasets: allMachines.map((item, i) => {
+            const color = PALETTE[i % PALETTE.length];
+            return {
+              label: `${item.loc.name} - ${item.m.name}`,
+              data: [...sensorHistory[`${item.loc.id}_${item.m.id}_suhu`]],
+              borderColor: color,
+              backgroundColor: 'transparent',
+              borderWidth: 1.5, pointRadius: 0, tension: 0.4, fill: false,
+            };
+          })
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          animation: { duration: 300 },
+          plugins: {
+            legend: { display: true, labels: { color: 'rgba(180,210,225,0.8)', font: { family: 'Share Tech Mono', size: 10 }, boxWidth: 12, padding: 16 } },
+            tooltip: { backgroundColor: 'rgba(8,14,21,0.95)', borderColor: 'rgba(0,200,255,0.3)', borderWidth: 1, titleColor: '#00c8ff', bodyColor: '#e8f4f8', titleFont: { family: 'Share Tech Mono' } }
+          },
+          scales: {
+            x: { ticks: { color: 'rgba(100,150,170,0.7)', font: { family: 'Share Tech Mono', size: 9 }, maxTicksLimit: 8 }, grid: { color: 'rgba(0,200,255,0.05)' }, border: { color: 'rgba(0,200,255,0.1)' } },
+            y: { ticks: { color: 'rgba(100,150,170,0.7)', font: { family: 'Share Tech Mono', size: 9 } }, grid: { color: 'rgba(0,200,255,0.05)' }, border: { color: 'rgba(0,200,255,0.1)' } }
+          }
+        }
+      });
+    }
+
+    function switchChart(metric, btn) {
+      currentChartMetric = metric;
+      document.querySelectorAll('.chart-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const sd = SENSORS.find(s => s.key === metric);
+      document.querySelector('.chart-section-title').textContent = `Tren ${sd.label} Seluruh Mesin`;
+      mainChartObj.data.datasets.forEach((ds, i) => {
+        const item = allMachines[i];
+        ds.data = [...sensorHistory[`${item.loc.id}_${item.m.id}_${metric}`]];
+      });
+      mainChartObj.update();
+    }
+
+    // ── ALERT LOG ─────────────────────────────────────────────────────────────────
+    function loadLog() {
+      try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : []; }
+      catch { return []; }
+    }
+
+    function saveLog(entries) {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(entries.slice(-MAX_LOG))); }
+      catch (e) { console.warn('localStorage write failed', e); }
+    }
+
+    function addLogEntry(locName, mName, sensorLabel, sensorKey, level, value, unit) {
+      const entries = loadLog();
+      const now = new Date();
+      entries.push({
+        id: Date.now() + Math.random(),
+        time: now.toLocaleTimeString('id-ID'),
+        date: now.toLocaleDateString('id-ID'),
+        locName, mName, sensorLabel, sensorKey, level, value, unit
+      });
+      saveLog(entries);
+    }
+
+    function clearLog() {
+      if (!confirm('Hapus semua log peringatan dari localStorage?')) return;
+      localStorage.removeItem(LS_KEY);
+      renderLog();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderLog();
+    }
+
+    function renderLog() {
+      const entries = loadLog();
+      const filtered = currentFilter === 'all' ? entries : entries.filter(e => e.level === currentFilter);
+      const wCount = entries.filter(e => e.level === 'warning').length;
+      const dCount = entries.filter(e => e.level === 'danger').length;
+
+      const countEl = document.getElementById('logTotalCount');
+      countEl.textContent = entries.length;
+      countEl.className = 'alert-log-count' + (entries.length === 0 ? ' zero' : '');
+      document.getElementById('logWarnCount').textContent = wCount;
+      document.getElementById('logDangerCount').textContent = dCount;
+
+      const body = document.getElementById('alertLogBody');
+      if (filtered.length === 0) {
+        body.innerHTML = `<div class="log-empty"><i class="fas fa-shield-alt"></i>${entries.length > 0 ? 'Tidak ada entri untuk filter ini' : 'Belum ada peringatan tercatat'}</div>`;
+        return;
+      }
+
+      const show = [...filtered].reverse().slice(0, 120);
+      body.innerHTML = show.map(e => {
+        const sensorDef = SENSORS.find(s => s.key === e.sensorKey);
+        const icon = sensorDef ? sensorDef.icon : 'fa-circle';
+        const msg = e.level === 'danger'
+          ? '🔴 Melebihi batas bahaya'
+          : '⚠ Mendekati batas bahaya';
+        return `
+      <div class="log-entry level-${e.level}">
+        <div class="log-time">${e.date} ${e.time}</div>
+        <div class="log-level-badge">${e.level === 'danger' ? 'BAHAYA' : 'WARN'}</div>
+        <div class="log-location"><i class="fas fa-map-marker-alt" style="margin-right:4px;opacity:0.6"></i>${e.locName} - ${e.mName}</div>
+        <div class="log-sensor"><i class="fas ${icon}" style="margin-right:4px;opacity:0.6"></i>${e.sensorLabel}</div>
+        <div class="log-message">${msg}</div>
+        <div class="log-value-badge">${e.value} ${e.unit}</div>
+      </div>`;
+      }).join('');
+    }
+
+    // ── UPDATE LOOP ───────────────────────────────────────────────────────────────
+    let newAlertsThisCycle = false;
+
+    function updateData() {
+      let totalWarn = 0, totalAlarm = 0, totalOnline = 0;
+      newAlertsThisCycle = false;
+
+      allMachines.forEach(({ loc, m }) => {
+        const mKey = `${loc.id}_${m.id}`;
+        const s = state[mKey];
+
+        // Simulate random online/offline
+        if (Math.random() < 0.012) s.online = false;
+        else if (!s.online && Math.random() < 0.22) s.online = true;
+
+        if (s.online) {
+          SENSORS.forEach(sens => {
+            const delta = (Math.random() - 0.48) * (sens.max - sens.min) * 0.08;
+            s[sens.key] = parseFloat(Math.max(sens.min, Math.min(sens.max, s[sens.key] + delta)).toFixed(1));
+            // push to history
+            const hk = `${mKey}_${sens.key}`;
+            sensorHistory[hk].push(s[sens.key]);
+            if (sensorHistory[hk].length > MAX_HIST) sensorHistory[hk].shift();
+          });
+          s.lastUpdate = new Date();
+          totalOnline++;
+        }
+
+        let mWarn = 0, mAlarm = 0;
+        SENSORS.forEach(sens => {
+          const lv = getLevel(s[sens.key], sens);
+          const hk = `${mKey}_${sens.key}`;
+          const prevLv = prevLevels[hk] || 'normal';
+
+          if (lv === 'warning') { totalWarn++; mWarn++; }
+          if (lv === 'danger') { totalAlarm++; mAlarm++; }
+
+          if ((lv === 'warning' || lv === 'danger') && lv !== prevLv && s.online) {
+            addLogEntry(loc.name, m.name, sens.label, sens.key, lv, s[sens.key], sens.unit);
+            newAlertsThisCycle = true;
+          }
+          prevLevels[hk] = lv;
+        });
+
+        renderCard(mKey, s, mWarn, mAlarm);
+      });
+
+      // Summary cards
+      document.getElementById('sumMachine').textContent = allMachines.length;
+      document.getElementById('sumOnline').textContent = totalOnline;
+      document.getElementById('sumWarn').textContent = totalWarn;
+      document.getElementById('sumAlarm').textContent = totalAlarm;
+      document.getElementById('locCount').textContent = `${totalOnline} / ${allMachines.length} MESIN ONLINE`;
+      document.getElementById('sideAlarmBadge').textContent = totalAlarm;
+
+      // Alert banner
+      const banner = document.getElementById('alertBanner');
+      if (totalAlarm > 0) {
+        banner.classList.add('show');
+        document.getElementById('alertText').textContent = `⚠ ${totalAlarm} sensor mesin dalam kondisi BAHAYA — periksa segera!`;
+      } else {
+        banner.classList.remove('show');
+      }
+
+      if (newAlertsThisCycle) renderLog();
+
+      updateMainChart();
+    }
+
+    function renderCard(mKey, s, mWarn, mAlarm) {
+      const card = document.getElementById(`card-${mKey}`);
+      if (!card) return;
+
+      const badge = document.getElementById(`badge-${mKey}`);
+      if (s.online) {
+        badge.className = 'loc-status-badge online';
+        badge.innerHTML = '<i class="fas fa-circle"></i> ONLINE';
+        card.classList.remove('offline-card');
+      } else {
+        badge.className = 'loc-status-badge offline';
+        badge.innerHTML = '<i class="fas fa-circle"></i> OFFLINE';
+        card.classList.add('offline-card');
+      }
+
+      SENSORS.forEach(sens => {
+        const val = s[sens.key];
+        const lv = getLevel(val, sens);
+        const pct = Math.min(100, ((val - sens.min) / (sens.max - sens.min)) * 100).toFixed(0);
+        const hk = `${mKey}_${sens.key}`;
+
+        const svEl = document.getElementById(`sv-${mKey}-${sens.key}`);
+        const siEl = document.getElementById(`sicon-${mKey}-${sens.key}`);
+        const sbEl = document.getElementById(`sb-${mKey}-${sens.key}`);
+        const spEl = document.getElementById(`sp-${mKey}-${sens.key}`);
+        const rowEl = document.getElementById(`sr-${mKey}-${sens.key}`);
+
+        if (svEl) { svEl.className = `sr-value ${lv}`; svEl.innerHTML = `${val}<span class="sr-unit">${sens.unit}</span>`; }
+        if (siEl) { siEl.className = `sr-icon ${lv}`; }
+        if (sbEl) { sbEl.style.width = `${pct}%`; sbEl.className = `sr-bar-fill ${lv}`; }
+        if (spEl) { spEl.textContent = `${pct}%`; }
+        if (rowEl) { rowEl.classList.remove('flash'); void rowEl.offsetWidth; rowEl.classList.add('flash'); }
+
+        // Update per-sensor mini chart
+        const ch = sensorCharts[hk];
+        if (ch) {
+          const d = ch.data.datasets[0].data;
+          d.push(val);
+          if (d.length > 25) d.shift();
+          ch.data.labels = d.map((_, i) => i);
+          const lineColor = lv === 'danger' ? 'rgba(255,61,90,0.9)'
+            : lv === 'warning' ? 'rgba(255,204,0,0.9)'
+              : sens.color;
+          ch.data.datasets[0].borderColor = lineColor;
+          ch.data.datasets[0].backgroundColor = lineColor.replace(/[\d.]+\)$/, '0.07)');
+          ch.update('none');
+        }
+      });
+
+      // Timestamp
+      const ts = document.getElementById(`ts-${mKey}`);
+      if (ts && s.online) ts.innerHTML = `<i class="fas fa-clock"></i> ${s.lastUpdate.toLocaleTimeString('id-ID')}`;
+
+      // Alert dots
+      const ai = document.getElementById(`ai-${mKey}`);
+      if (ai) {
+        if (mAlarm > 0) ai.innerHTML = `<div class="alert-dot alarm"><i class="fas fa-times"></i></div>`;
+        else if (mWarn > 0) ai.innerHTML = `<div class="alert-dot warn"><i class="fas fa-exclamation"></i></div>`;
+        else ai.innerHTML = `<div class="alert-dot ok"><i class="fas fa-check"></i></div>`;
+      }
+    }
+
+    function updateMainChart() {
+      if (!mainChartObj) return;
+      allMachines.forEach((item, i) => {
+        mainChartObj.data.datasets[i].data = [...sensorHistory[`${item.loc.id}_${item.m.id}_${currentChartMetric}`]];
+      });
+      mainChartObj.data.labels = Array.from({ length: MAX_HIST }, (_, i) =>
+        i === MAX_HIST - 1 ? 'NOW' : `-${MAX_HIST - 1 - i}s`
+      );
+      mainChartObj.update('none');
+    }
+
+    // ── CLOCK ─────────────────────────────────────────────────────────────────────
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clockTime').textContent = now.toLocaleTimeString('id-ID');
+      document.getElementById('clockDate').textContent =
+        now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+    }
+
+    // ── SEARCH ────────────────────────────────────────────────────────────────────
+    document.getElementById('searchInput').addEventListener('input', function () {
+      const q = this.value.toLowerCase().trim();
+
+      LOCATIONS.forEach(loc => {
+        let locHasVisibleMachine = false;
+
+        loc.machines.forEach(m => {
+          const card = document.getElementById(`card-${loc.id}_${m.id}`);
+          if (card) {
+            const matches = q === '' || loc.name.toLowerCase().includes(q) || m.name.toLowerCase().includes(q);
+            card.classList.toggle('hidden', !matches);
+            if (matches) locHasVisibleMachine = true;
+          }
+        });
+
+        // Hide group if no machines match
+        const group = document.getElementById(`group-${loc.id}`);
+        if (group) {
+          group.style.display = locHasVisibleMachine ? 'block' : 'none';
+        }
+      });
+    });
+
+    // ── REFRESH ───────────────────────────────────────────────────────────────────
+    function triggerRefresh() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spinning');
+      updateData();
+      setTimeout(() => btn.classList.remove('spinning'), 800);
+    }
+
+    // ── SIDEBAR NAV ───────────────────────────────────────────────────────────────
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function () {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // ── BOOT ──────────────────────────────────────────────────────────────────────
+    initState();
+    buildCards();
+    initSensorCharts();
+    initMainChart();
+    renderLog();   // <- load existing log from localStorage on page load
+    updateData();
+    updateClock();
+
+    setInterval(updateData, 3000);
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+
+</html>
